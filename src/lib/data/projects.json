@@ -57,6 +57,12 @@
 			"github": "https://github.com/MSpiechowicz/harness-useful-test-portal"
 		},
 		{
+			"title": "Pairpane",
+			"description": "A fast, keyboard-first dual-pane file manager for Linux, macOS and Windows: a Total Commander-style keymap, archives, SFTP, FTPS and FTP servers and your own paired devices as panes, multi-rename, folder sync and WebAssembly plugins, with a Rust core.",
+			"technologies": ["Rust", "Tauri", "Svelte", "TypeScript"],
+			"github": "https://github.com/MSpiechowicz/pairpane"
+		},
+		{
 			"title": "Platter",
 			"description": "A local desktop app for Linux, Windows and macOS that shows what fills your disk and cleans it up safely: capacity, file types and a layered view of the disk, cleanup rules that label folders safe, review or keep, and an optional on-device AI advisor that never deletes anything itself.",
 			"technologies": ["Rust", "Tauri", "Svelte", "TypeScript"],

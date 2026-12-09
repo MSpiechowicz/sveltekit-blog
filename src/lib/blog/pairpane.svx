@@ -1,0 +1,139 @@
+---
+title: 'Pairpane: two panes, one keyboard, every computer I own'
+description: 'Pairpane is a keyboard-first dual-pane file manager for Linux, macOS and Windows, with a Rust core, SFTP and FTP, archives and device pairing.'
+date: '12-09-2026'
+slug: pairpane
+image: /images/og/pairpane.png
+imageAlt: 'Title card for the article “Pairpane: two panes, one keyboard, every computer I own”'
+social:
+  mastodon: >-
+    Copying a folder from one place to another should not need two file manager windows, a terminal and an scp command. Pairpane is a keyboard-first dual-pane file manager for Linux, macOS and Windows: F5 copies to the other pane, and that pane can be an archive, an SFTP server or another of my own computers.
+  x: >-
+    Pairpane: a keyboard-first dual-pane file manager for Linux, macOS and Windows with a Rust core. F5 copies to the other pane, and that pane can be a folder, an archive, an SFTP server or another computer of mine.
+  linkedin: >-
+    In my opinion, two panes side by side is still the fastest way to move files around. Source on the left, target on the right, one key to copy. I wanted that with the same keys on every system I use, so I started Pairpane, a dual-pane file manager for Linux, macOS and Windows with a Rust core and a Tauri and Svelte interface.
+
+    The interesting part is how little of the work is the panes themselves. It's making a copy safe: a move across disks has to bring extended attributes and macOS ACLs along, an edit keeps the old content next to the file until the new one is on disk, and a folder sync can be undone. Every pull request also has to pass performance budgets on all three systems, like a folder of 100,000 entries showing its first batch within 200 ms.
+
+    The other pane doesn't have to be local either. It can be an archive, an SFTP or FTP server, or one of my own devices, paired once with a short one-time code and connected directly, without a cloud service in between.
+
+    It's young and moving quickly, version 0.57 at the time of writing, and the macOS and Windows installers aren't signed yet. The post is a tour of what it does today and the few decisions I cared about most.
+categories:
+  - technical
+---
+
+Hello there!
+
+<br/>
+
+There is one way of working with files that my hands never forgot. Two folders side by side. The cursor in one of them. `F5` to copy the selection to the other side, `F6` to move it, `Tab` to jump across. No dragging, no second window, no guessing which of the two windows is in front.
+
+<br/>
+
+I wanted that on Linux, macOS and Windows alike, with the same keys everywhere. And a lot of file work is not between two local folders anyway. It is between a laptop and a server, between two of your own computers, or into a zip file someone sent you. Each of those usually comes with its own tool and its own habits.
+
+<br/>
+
+So I started writing one file manager that covers all of it, the way I like to work.
+
+## What is a dual-pane file manager?
+
+A dual-pane file manager shows two folders next to each other, so that copying, moving and comparing files is always "from this side to the other side" instead of a drag between windows.
+
+<br/>
+
+[Pairpane](https://github.com/MSpiechowicz/pairpane) is one of those, for Linux, macOS and Windows. It is keyboard-first, in the spirit of Total Commander, with a core written in Rust and a Tauri 2 desktop app with a Svelte interface. It is free software under the GPL-3.0-or-later.
+
+## The keys come first
+
+The default keymap follows the Total Commander layout, because that is what my fingers already know, and every binding can be changed in the settings. A few of them:
+
+- `F3` opens the lister and quick view, `F4` the built-in editor, or an external one if you set it,
+- `Alt+F7` finds files by name, content, size, date and attributes, finds duplicates, and keeps saved searches,
+- `Ctrl+M` is multi-rename, with a live preview, presets and undo,
+- `Ctrl+B` is the flat view, which lists everything below a folder in one list,
+- `Ctrl+K` opens a command palette over every command in the app.
+
+<br/>
+
+The panes have tabs, a drive menu, a hotlist and history, a quick filter, and a brief, detailed or thumbnails view per tab. The detailed view can show more than name, size and date: picture dimensions, checksums and a git status column. There is a command line in the dock and an "Open terminal here", and the newest addition is drag and drop between the panes, for the times a mouse is already in your hand.
+
+## The other pane does not have to be a folder
+
+This is the part that makes Pairpane more than a pretty listing for me. The second pane can point at something that is not a local folder, and `F5` still works.
+
+<br/>
+
+**Archives** open like folders. You can browse them, view and extract from them, pack new ones and add to existing ones. A folder can even be synchronized into an archive, and files inside archives can be compared by content.
+
+<br/>
+
+**SFTP, FTPS and FTP servers** open in a pane too. You connect, browse, copy and move in both directions, rename, delete, create folders, and view and edit files on the server. The SFTP side leans on the OpenSSH setup you already have: it reads where a host leads from `ssh -G`, checks host keys against your `known_hosts`, and never trusts a key that changed. It signs in with the ssh-agent, your key files or a password, and saved passwords live only in the system keychain. FTPS connections get certificate pinning, and files downloaded from a server are marked as coming from the internet, the way a browser marks its downloads.
+
+<br/>
+
+**Your own devices** are the third kind. Moving a file from one of your computers to another should not mean uploading it somewhere first, so Pairpane can pair two of your computers with a one-time code: eight characters, shown on one device and typed on the other, valid for 120 seconds and cancelled after three wrong tries. After that the two devices talk directly over an encrypted QUIC connection, found on the local network, with no relay and no cloud service in between.
+
+<br/>
+
+A paired device can reach only an Inbox on the other computer until you share more, folder by folder, and you decide which shared folders it may also change. Then the other device is just another pane: browse it, view files, copy and move both ways, and pick up a transfer again after the network drops. The clipboard can come along too, sent once or kept in step with a device when you turn that on.
+
+## Copying is the hard part
+
+When I started, I thought the panes would be most of the work. They were not. The hard part of a file manager is making sure that a copy, a move or a save never loses anything, on three systems that disagree about what a file is.
+
+<br/>
+
+A few things in the changelog are there for exactly that reason. A move across disks takes extended attributes, alternate data streams and macOS ACLs along. The built-in editor keeps the old content next to a file until the new content is on the disk. A mirror sync looks at the source again before it removes anything from the target, and a synchronize can be undone, just like a delete to the Trash or a batch rename. There was also a whole round of data-loss fixes that came out of an audit of the local core.
+
+<br/>
+
+The same care goes into anything that reads files you did not make. Thumbnails are made in a sandboxed helper process, not in the app. Plugins, which can add a column to the detailed view, a viewer for a file type or a read-only archive format, are WebAssembly components with no imports at all: no files, no network, no clock. They are off until you turn them on, and a plugin file you did not choose is never run.
+
+## Fast, and checked on every pull request
+
+A dual-pane file manager is something you open a hundred times a day, so it has to feel instant. Instead of hoping it stays fast, Pairpane has performance budgets that CI checks on Linux, macOS and Windows on every pull request:
+
+- a folder of 100,000 entries shows its first batch within 200 ms (the aim is 100 ms, and that number is reported on every run),
+- a 256 MiB file copied by the engine reaches at least 80% of the speed of a plain copy on the same disk,
+- the command palette matches a query over every command and 20,000 names within 50 ms, and opens within 100 ms.
+
+<br/>
+
+A missed budget fails the run. The numbers are medians of several runs, because CI machines are shared and one slow run should not decide anything.
+
+## How do I install Pairpane?
+
+On Linux and macOS:
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/MSpiechowicz/pairpane/main/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/MSpiechowicz/pairpane/main/install.ps1 | iex"
+```
+
+<br/>
+
+Linux gets an AppImage in `~/.local/bin` with a menu entry, macOS gets `~/Applications/Pairpane.app`, and Windows gets a per-user install with a Start menu shortcut, none of them needing administrator rights. Both scripts refuse anything whose SHA-256 does not match the release's checksums. The app checks for updates when it starts and installs one only after you confirm it, and only when the download's signature matches the key built into the app.
+
+<br/>
+
+The installers are also on the [releases page](https://github.com/MSpiechowicz/pairpane/releases). The macOS and Windows installers are not code-signed yet, so the first start needs the one-time OS prompt that the [README](https://github.com/MSpiechowicz/pairpane#install) links to.
+
+## The honest status
+
+Pairpane is young. The first commit is from November 20, and at the time of writing it is at version 0.57.1, because every change on `main` that passes CI is released automatically. That means things move quickly, and some of the details above may look different by the time you read this. The code is on [GitHub](https://github.com/MSpiechowicz/pairpane).
+
+<br/>
+
+What will not change is the idea: two panes, the keys I already know, and an "other side" that can be a folder, an archive, a server or another of my computers, all with the same `F5`.
+
+<br/>
+
+Greetings,
+
+Maciej
