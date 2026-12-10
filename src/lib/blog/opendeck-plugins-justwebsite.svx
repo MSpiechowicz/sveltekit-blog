@@ -1,0 +1,121 @@
+---
+title: 'Getting ready to stream: OpenDeck plugins and a site my AI agent deployed'
+description: 'Nine Rust plugins for OpenDeck, the Linux Stream Deck app, and how an AI agent built and deployed their website with the JustWebsite.eu MCP server.'
+date: '12-10-2026'
+slug: opendeck-plugins-justwebsite
+image: /images/og/opendeck-plugins-justwebsite.png
+imageAlt: 'Title card for the article “Getting ready to stream: OpenDeck plugins and a site my AI agent deployed”'
+social:
+  mastodon: >-
+    I'm getting my desk ready to start streaming, and on Linux the Stream Deck runs on OpenDeck. Along the way I wrote nine small Rust plugins for it, and they finally have one page, built and deployed by an AI agent through the JustWebsite.eu MCP server by @sn@social.josko.org. Easy to set up, and a joy to use. #OpenDeck #Linux #JustWebsite
+  x: >-
+    Prepping to stream on Linux: nine Rust plugins for OpenDeck, the open Stream Deck app, now on one page. An AI agent built and deployed it through the JustWebsite.eu MCP server. #OpenDeck #JustWebsite
+  linkedin: >-
+    I want to start streaming properly soon, so I've been preparing for it: the hardware on the desk and the software behind it. A Stream Deck was an obvious part of that, and since I work on Linux, it runs on OpenDeck, the open-source alternative to the official app.
+
+    Every time a key was missing, I wrote it. That ended with nine small plugins in Rust: a system monitor, the system volume, a Logitech Litra light, a countdown timer, my Claude limits and Mistral budget, and a few more. Nine repositories are a lot to point someone at, so they needed a single page.
+
+    That page is the part I enjoyed most. I built it on JustWebsite.eu, a small CMS by Szymon Nowicki, and I let an AI agent do the work. Its MCP server takes one token and one line of configuration, and from there the agent can create pages, upload images, check a preview and deploy. Honestly, it's one of the nicest MCP setups I've used so far.
+
+    The post covers why I'm preparing for streaming, what each plugin does, and how an agent built and deployed the site for them.
+
+    #OpenDeck #StreamDeck #Linux #JustWebsite
+categories:
+  - technical
+---
+
+Hello there!
+
+<br/>
+
+I want to start streaming, properly this time. Not someday, but soon, and with a setup I do not have to fight while I am live. So I have been preparing for it: the hardware on the desk, and the software that holds it together.
+
+<br/>
+
+One piece of that hardware is a Stream Deck, the small keypad with a screen behind every key. It is perfect for streaming: a key for the scene, a key for the microphone, a key that shows you something you would otherwise have to look for. The catch is that I work on Linux, and the official software does not.
+
+## What is OpenDeck?
+
+[OpenDeck](https://github.com/nekename/OpenDeck) is open-source software for Stream Deck devices that runs on Linux. It speaks the same plugin format as the official app, so a lot of existing plugins work with it, and new ones can be written against the [OpenAction API](https://github.com/OpenActionAPI/rust).
+
+<br/>
+
+That last part is where I got carried away. Every time I wanted a key that did not exist yet, I wrote it myself.
+
+## Nine plugins, one evening at a time
+
+What started as one plugin turned into nine. All of them are written in Rust with the OpenAction API crate, and none of them needs Node.js, Python or any other service running next to it:
+
+- **App Launcher** starts an application from a key,
+- **Body Hydration** reminds you to drink water, which is easy to forget during a long session,
+- **Claude Usage** shows the 5-hour, weekly and Fable limits of a Claude account,
+- **Countdown Timer** is a timer on a key,
+- **Logitech Litra Glow** controls the Litra Glow and Litra Beam lights over USB,
+- **Mistral Vibe Usage** shows the monthly budget of Mistral Vibe,
+- **System Monitor** shows CPU, GPU and RAM usage,
+- **System Volume** controls the volume through PipeWire or PulseAudio,
+- **YouTube Music PWA** controls the YouTube Music web app.
+
+<br/>
+
+The two usage plugins talk only to `api.anthropic.com` and `api.mistral.ai`. Everything else works entirely on your computer. They need Linux on x86_64 or aarch64 with glibc 2.35 or newer, and OpenDeck 6.0 or newer.
+
+<br/>
+
+Nine plugins means nine repositories, and nine repositories are a lot of links to send someone who just asked "how do I get the volume on a key?". They needed one page.
+
+## A website without opening the editor
+
+That page is now live at [opendeck-plugins.mspiechowicz.com](https://opendeck-plugins.mspiechowicz.com/), and it is built on [JustWebsite.eu](https://justwebsite.eu/), a small CMS made by Szymon Nowicki. In its own words, it is for "people who want to put something on the web and get on with their day". You can write and arrange content in the browser, or work with an AI assistant through MCP.
+
+<br/>
+
+I chose the second way and let an AI agent do the building.
+
+<br/>
+
+The setup is pleasantly boring. You create a token in your account, read-only or read-and-write, and add the MCP server to your agent with that token as a header. For Claude Code, the documented command is one line:
+
+```sh
+claude mcp add --transport http justwebsite https://app.justwebsite.eu/mcp --header "Authorization: Bearer <token>"
+```
+
+<br/>
+
+After that, the agent has tools for websites, pages, media and deployments. The documented flow is short: list the websites, create and update pages, upload images, open a preview link to check the result, and deploy. Page edits stay in a working version until you deploy, and earlier deployments are kept, so a bad deploy can be rolled back.
+
+<br/>
+
+The result is one scrolling page: a short intro, a numbered list of the plugins, a section for each of them with a download link, and the install steps.
+
+<br/>
+
+Honestly, it was one of the nicest MCP experiences I have had so far. It was easy to set up and easy to work with through an agent. The documentation the server points agents to is written for them, with the gotchas included, like the fact that updating a page replaces all its fields, so you read it first.
+
+## What does JustWebsite.eu cost?
+
+Creating an account and building a website is free. Publishing it, with previews, deployments, your own domain with TLS and the MCP access, needs the Premium S plan, which is 5 euros a month including VAT at the time of writing. Signing up may need an invitation code from the waitlist.
+
+## How do I install an OpenDeck plugin?
+
+1. Download the plugin's zip from its GitHub Releases page. The site has a direct link for each one.
+2. In OpenDeck, choose **Plugins → Install from file** and pick the zip. Do not unpack it first.
+3. Drag the keys you want from the plugin's category in the action list.
+
+<br/>
+
+All nine plugins are free and open source, and you can find all the repositories on [GitHub](https://github.com/MSpiechowicz?tab=repositories&q=opendeck). If you find a bug or have an idea for another key, open an issue.
+
+## What comes next
+
+The Stream Deck is one piece. There is still the rest of the desk and the rest of the software to sort out before the first stream, and I suspect a few more plugins will appear on the way. When they do, adding them to the site is one message to the agent.
+
+<br/>
+
+Thank you to Szymon and the JustWebsite.eu team for a tool that made the boring part of this fun.
+
+<br/>
+
+Greetings,
+
+Maciej
